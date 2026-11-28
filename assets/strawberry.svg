@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="340" height="400" viewBox="0 0 340 400">
+  <!-- Strawberry in the same flat style as the Sprite Lab blueberry:
+       no outlines, darker crescent shading bottom-right, light highlight, two-tone leaves. -->
+  <defs>
+    <path id="body" d="M170,390 C118,382 38,302 28,200 C20,132 70,98 122,106 C146,110 160,118 170,120 C180,118 194,110 218,106 C270,98 320,132 312,200 C302,302 222,382 170,390 Z"/>
+    <clipPath id="bodyClip"><use href="#body"/></clipPath>
+    <!-- one leaf pointing up from (0,0); left half lighter -->
+    <g id="leaf">
+      <path d="M0,0 C24,-26 20,-62 0,-88 C-20,-62 -24,-26 0,0 Z" fill="#6aa514"/>
+      <path d="M0,0 C-24,-26 -20,-62 0,-88 Z" fill="#95c11f"/>
+    </g>
+    <!-- seed -->
+    <ellipse id="seed" rx="5.5" ry="9"/>
+  </defs>
+
+  <!-- body: dark base, lighter body shifted up-left on top = shaded crescent -->
+  <use href="#body" fill="#b8213a"/>
+  <g clip-path="url(#bodyClip)">
+    <use href="#body" fill="#e63946" transform="translate(-22,-18)"/>
+    <!-- highlight -->
+    <ellipse cx="92" cy="178" rx="20" ry="40" transform="rotate(20 92 178)" fill="#ff7b84"/>
+  </g>
+
+  <!-- seeds (paler on the lit side, darker in the shade) -->
+  <g fill="#ffe07a">
+    <use href="#seed" transform="translate(120,165) rotate(-20)"/>
+    <use href="#seed" transform="translate(172,170)"/>
+    <use href="#seed" transform="translate(222,165) rotate(20)"/>
+    <use href="#seed" transform="translate(78,220) rotate(-25)"/>
+    <use href="#seed" transform="translate(135,225) rotate(-10)"/>
+    <use href="#seed" transform="translate(195,225) rotate(10)"/>
+    <use href="#seed" transform="translate(105,280) rotate(-20)"/>
+    <use href="#seed" transform="translate(165,280)"/>
+    <use href="#seed" transform="translate(140,335) rotate(-10)"/>
+  </g>
+  <g fill="#e0a43c">
+    <use href="#seed" transform="translate(262,222) rotate(25)"/>
+    <use href="#seed" transform="translate(225,282) rotate(20)"/>
+    <use href="#seed" transform="translate(195,335) rotate(10)"/>
+  </g>
+
+  <!-- stem -->
+  <path d="M164,118 C162,90 168,58 184,30 L198,36 C184,62 178,92 178,118 Z" fill="#6aa514"/>
+  <path d="M164,118 C162,90 168,58 184,30 L190,33 C176,60 170,92 171,118 Z" fill="#95c11f"/>
+
+  <!-- leafy top (calyx), splayed over the shoulders -->
+  <use href="#leaf" transform="translate(170,118) rotate(-122)"/>
+  <use href="#leaf" transform="translate(170,118) rotate(122)"/>
+  <use href="#leaf" transform="translate(170,118) rotate(-72) scale(0.9)"/>
+  <use href="#leaf" transform="translate(170,118) rotate(72) scale(0.9)"/>
+  <use href="#leaf" transform="translate(170,118) rotate(180) scale(0.75)"/>
+</svg>

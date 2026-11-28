@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="152" height="193" viewBox="0 0 152 193">
+  <!-- Purple bunny drawn to match the Code.org library bunny closely: egg body,
+       tall ears with darker insides, flower, freckles, blush circles behind
+       half-moon grumpy eyes, little smile, lighter belly. -->
+  <defs>
+    <path id="body" d="M76,40 C118,40 140,96 140,136 C140,171 112,188 76,188 C40,188 12,171 12,136 C12,96 34,40 76,40 Z"/>
+    <clipPath id="bodyClip"><use href="#body"/></clipPath>
+  </defs>
+
+  <!-- ears -->
+  <path d="M46,76 C32,50 34,10 52,2 C66,0 72,32 70,72 Z" fill="#b067e0"/>
+  <path d="M106,76 C120,50 118,10 100,2 C86,0 80,32 82,72 Z" fill="#b067e0"/>
+  <path d="M51,66 C44,46 46,18 54,12 C61,12 63,38 62,62 Z" fill="#9248cc"/>
+  <path d="M101,66 C108,46 106,18 98,12 C91,12 89,38 90,62 Z" fill="#9248cc"/>
+
+  <!-- feet -->
+  <ellipse cx="60" cy="187" rx="13" ry="6" fill="#a75cd9"/>
+  <ellipse cx="92" cy="187" rx="13" ry="6" fill="#a75cd9"/>
+
+  <!-- body, belly -->
+  <use href="#body" fill="#b46ae2"/>
+  <g clip-path="url(#bodyClip)">
+    <ellipse cx="76" cy="176" rx="60" ry="40" fill="#c88cee"/>
+  </g>
+
+  <!-- freckles -->
+  <circle cx="82" cy="68" r="4" fill="#9a50d2"/>
+  <circle cx="91" cy="62" r="3.2" fill="#9a50d2"/>
+  <circle cx="90" cy="74" r="3.2" fill="#9a50d2"/>
+
+  <!-- blush circles behind the eyes -->
+  <circle cx="51" cy="106" r="18" fill="#c27ceb"/>
+  <circle cx="101" cy="106" r="18" fill="#c27ceb"/>
+
+  <!-- half-moon grumpy eyes: lid slanting down toward the middle -->
+  <path d="M41,102 L63,105 C62,113 57,117 51,116 C45,115 41,110 41,102 Z" fill="#4a2269"/>
+  <path d="M111,102 L89,105 C90,113 95,117 101,116 C107,115 111,110 111,102 Z" fill="#4a2269"/>
+
+  <!-- little smile -->
+  <path d="M70,121 Q76,128 82,121" fill="none" stroke="#4a2269" stroke-width="3.2" stroke-linecap="round"/>
+
+  <!-- flower on the left ear -->
+  <g transform="translate(49 58)">
+    <circle cx="0" cy="-6.5" r="5.5" fill="#ffffff"/>
+    <circle cx="6.2" cy="-2" r="5.5" fill="#ffffff"/>
+    <circle cx="3.8" cy="5.3" r="5.5" fill="#ffffff"/>
+    <circle cx="-3.8" cy="5.3" r="5.5" fill="#ffffff"/>
+    <circle cx="-6.2" cy="-2" r="5.5" fill="#ffffff"/>
+    <circle r="4" fill="#ffcc2e"/>
+  </g>
+</svg>

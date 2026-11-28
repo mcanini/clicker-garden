@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="270" height="290" viewBox="-2 -12 270 290">
+  <!-- Regular carrot: same drawing as sparkle_carrot.svg, in normal orange, with no aura
+       or sparkles. Cropped tight so it shows at the same size as the other food. -->
+  <defs>
+    <path id="body" d="M-46,0 C-46,-14 46,-14 46,0 C46,62 16,172 0,192 C-16,172 -46,62 -46,0 Z"/>
+    <clipPath id="bodyClip"><use href="#body"/></clipPath>
+    <g id="leaf">
+      <path d="M0,0 C22,-20 24,-62 0,-84 C-24,-62 -22,-20 0,0 Z" fill="#1f9a5a"/>
+      <path d="M0,0 C-22,-20 -24,-62 0,-84 Z" fill="#2fbf71"/>
+    </g>
+  </defs>
+
+  <g transform="translate(110,100) rotate(-40) scale(1.15)">
+    <!-- leaves -->
+    <use href="#leaf" transform="rotate(-28)"/>
+    <use href="#leaf" transform="rotate(28)"/>
+    <use href="#leaf" transform="translate(0,-4) scale(1.1)"/>
+
+    <!-- body: dark orange base, lighter orange shifted left = shaded edge -->
+    <use href="#body" fill="#d9590c"/>
+    <g clip-path="url(#bodyClip)">
+      <use href="#body" fill="#f7801f" transform="translate(-14,-6)"/>
+      <!-- shine stripe -->
+      <path d="M-30,10 C-30,60 -18,120 -6,160" stroke="#ffad66" stroke-width="10" stroke-linecap="round" fill="none"/>
+    </g>
+    <!-- carrot ridges -->
+    <g stroke="#c24f08" stroke-width="7" stroke-linecap="round">
+      <line x1="10" y1="40" x2="40" y2="40"/>
+      <line x1="-38" y1="78" x2="-14" y2="78"/>
+      <line x1="6" y1="112" x2="28" y2="112"/>
+      <line x1="-20" y1="146" x2="-4" y2="146"/>
+    </g>
+  </g>
+</svg>

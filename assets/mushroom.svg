@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="124" viewBox="0 0 120 124">
+  <!-- Secret mushroom in the game's flat style: orange-red cap with spots, cream stem. -->
+  <defs>
+    <path id="cap" d="M8,64 C8,26 38,6 60,6 C82,6 112,26 112,64 C112,72 106,74 98,74 L22,74 C14,74 8,72 8,64 Z"/>
+    <clipPath id="capClip"><use href="#cap"/></clipPath>
+    <path id="stem" d="M43,70 L77,70 C79,90 82,106 84,114 C72,121 48,121 36,114 C38,106 41,90 43,70 Z"/>
+    <clipPath id="stemClip"><use href="#stem"/></clipPath>
+  </defs>
+
+  <!-- stem -->
+  <use href="#stem" fill="#d8c5a5"/>
+  <g clip-path="url(#stemClip)">
+    <use href="#stem" fill="#f6ead6" transform="translate(-6 0)"/>
+  </g>
+
+  <!-- cap: dark base, lighter cap shifted up-left, highlight -->
+  <use href="#cap" fill="#d9481a"/>
+  <g clip-path="url(#capClip)">
+    <use href="#cap" fill="#f7702c" transform="translate(-6 -5)"/>
+    <ellipse cx="38" cy="24" rx="13" ry="7" transform="rotate(-30 38 24)" fill="#ff9a5c"/>
+    <!-- spots -->
+    <circle cx="62" cy="26" r="9" fill="#ffd9b8"/>
+    <circle cx="88" cy="44" r="7" fill="#ffd9b8"/>
+    <circle cx="34" cy="50" r="6" fill="#ffd9b8"/>
+    <circle cx="66" cy="54" r="5" fill="#ffd9b8"/>
+    <circle cx="100" cy="62" r="4" fill="#f2b48d"/>
+    <!-- underside rim -->
+    <rect x="0" y="68" width="120" height="8" fill="#b93a14"/>
+  </g>
+</svg>

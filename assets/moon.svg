@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300">
+  <!-- Moon based on the kid's moon sticker (sticker_28_1): same blues, navy outline,
+       ringed craters (two moved aside to leave room for the face the game draws), glossy top-right shine.
+       The sticker's white border and dashed line are replaced by a soft glow. -->
+  <defs>
+    <radialGradient id="glow">
+      <stop offset="0.7" stop-color="#cfe6ff" stop-opacity="0.5"/>
+      <stop offset="0.85" stop-color="#a9cfff" stop-opacity="0.15"/>
+      <stop offset="1" stop-color="#a9cfff" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="moonClip"><circle cx="150" cy="150" r="100"/></clipPath>
+    <!-- crater with radius 1: dark blue ring, light centre, tiny shine -->
+    <g id="crater">
+      <circle r="1" fill="#3d68a8"/>
+      <circle r="0.66" fill="#a3cbec"/>
+      <path d="M0.15,-0.5 A0.5,0.5 0 0 1 0.5,-0.12" stroke="#ffffff" stroke-width="0.14" stroke-linecap="round" fill="none"/>
+    </g>
+  </defs>
+
+  <circle cx="150" cy="150" r="150" fill="url(#glow)"/>
+
+  <g transform="translate(150,150) scale(1.15) translate(-150,-150)">
+  <!-- body: darker rim on the left/bottom, lighter disc toward the top-right -->
+  <circle cx="150" cy="150" r="100" fill="#8dbbe3"/>
+  <g clip-path="url(#moonClip)">
+    <circle cx="160" cy="142" r="88" fill="#b3d8f2"/>
+  </g>
+
+  <!-- craters (positions copied from the sticker) -->
+  <use href="#crater" transform="translate(116,87) scale(19)"/>
+  <use href="#crater" transform="translate(153,70) scale(8.5)"/>
+  <use href="#crater" transform="translate(74,118) scale(13.5)"/>
+  <use href="#crater" transform="translate(109,148) scale(14.5)"/>
+  <use href="#crater" transform="translate(198,212) scale(11)"/>
+  <use href="#crater" transform="translate(66,166) scale(11.5)"/>
+  <use href="#crater" transform="translate(228,176) scale(8)"/>
+  <use href="#crater" transform="translate(102,212) scale(20)"/>
+  <use href="#crater" transform="translate(147,237) scale(8.5)"/>
+
+  <!-- glossy shine, top-right -->
+  <path d="M176,72 A84,84 0 0 1 226,118" stroke="#ffffff" stroke-opacity="0.85" stroke-width="9" stroke-linecap="round" fill="none"/>
+
+  <!-- navy outline -->
+  <circle cx="150" cy="150" r="100" fill="none" stroke="#1d2b3d" stroke-width="5"/>
+  </g>
+</svg>

@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="265" height="300" viewBox="0 0 265 300">
+  <!-- Cow drawn to match the Code.org library cow: one big round body (the head is
+       the top of it), the face marked by a U-shaped jaw line with a grey shadow under
+       it, pointy sideways ears, dark horns, googly eyes, pink muzzle, chunky hooves. -->
+  <defs>
+    <path id="body" d="M132,5 C178,5 214,24 226,60 C254,82 265,140 262,192 C258,246 220,283 132,285 C45,283 7,246 3,192 C0,140 11,82 39,60 C51,24 86,5 132,5 Z"/>
+    <clipPath id="bodyClip"><use href="#body"/></clipPath>
+    <!-- face area: above the jaw line -->
+    <path id="face" d="M42,66 C42,130 72,190 132,196 C192,190 222,130 223,66 C200,30 64,30 42,66 Z"/>
+  </defs>
+  <g stroke="#1a1a1a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+
+    <!-- horns (their bases tuck behind the head) -->
+    <path d="M50,44 C40,30 40,12 50,6 C62,6 74,20 86,34 C78,44 60,50 50,44 Z" fill="#4a4a4a"/>
+    <path d="M215,44 C225,30 225,12 215,6 C203,6 191,20 179,34 C187,44 205,50 215,44 Z" fill="#4a4a4a"/>
+
+    <!-- pointy ears sticking out sideways (behind the body, so no seam) -->
+    <path d="M56,46 C34,46 10,54 2,64 C12,72 34,74 58,76 Z" fill="#ffffff"/>
+    <path d="M209,46 C231,46 255,54 263,64 C253,72 231,74 207,76 Z" fill="#ffffff"/>
+
+    <!-- body -->
+    <use href="#body" fill="#ffffff" stroke="none"/>
+    <g clip-path="url(#bodyClip)" stroke="none">
+      <!-- light grey shading along the bottom and right -->
+      <path d="M0,214 C40,268 226,268 265,214 L265,300 L0,300 Z" fill="#b9b9b9"/>
+      <ellipse cx="262" cy="150" rx="22" ry="110" fill="#d6d6d6"/>
+      <!-- spots -->
+      <path d="M0,120 C24,114 46,138 48,166 C50,192 28,202 0,196 Z" fill="#555555"/>
+      <path d="M265,158 C238,156 208,182 208,214 C210,242 238,256 265,244 Z" fill="#454545"/>
+      <path d="M78,196 C96,184 152,188 164,206 C172,228 150,246 130,238 C108,228 82,228 78,196 Z" fill="#555555"/>
+      <!-- grey shadow under the jaw line -->
+      <path d="M47,90 C48,146 78,200 136,206 C196,200 228,146 229,80" fill="none" stroke="#b0b0b0" stroke-width="12"/>
+      <path d="M150,206 C200,198 230,146 232,96" fill="none" stroke="#b0b0b0" stroke-width="20"/>
+    </g>
+
+    <!-- face (white above the jaw line) with the big spot on top -->
+    <use href="#face" fill="#ffffff" stroke="none" clip-path="url(#bodyClip)"/>
+    <g clip-path="url(#bodyClip)" stroke="none">
+      <path d="M126,4 C150,0 198,6 214,28 C216,50 198,62 172,60 C148,58 130,44 126,4 Z" fill="#555555"/>
+    </g>
+
+    <!-- body outline -->
+    <use href="#body" fill="none"/>
+
+
+    <!-- jaw line -->
+    <path d="M42,66 C42,130 72,190 132,196 C192,190 222,130 223,66" fill="none"/>
+
+    <!-- googly eyes -->
+    <circle cx="100" cy="82" r="26" fill="#ffffff"/>
+    <circle cx="163" cy="82" r="26" fill="#ffffff"/>
+    <circle cx="107" cy="90" r="8.5" fill="#1a1a1a" stroke="none"/>
+    <circle cx="157" cy="88" r="8.5" fill="#1a1a1a" stroke="none"/>
+
+    <!-- muzzle -->
+    <ellipse cx="132" cy="163" rx="43" ry="31" fill="#f8c3d0"/>
+    <ellipse cx="132" cy="153" rx="28" ry="13" fill="#fcdbe3" stroke="none"/>
+    <ellipse cx="119" cy="164" rx="6.5" ry="9.5" transform="rotate(15 119 164)" fill="#1a1a1a" stroke="none"/>
+    <ellipse cx="146" cy="164" rx="6.5" ry="9.5" transform="rotate(-15 146 164)" fill="#1a1a1a" stroke="none"/>
+
+    <!-- chunky hooves with a light crease -->
+    <path d="M42,268 C42,250 62,244 84,244 C106,244 126,250 126,268 L126,288 C126,296 118,299 108,299 L60,299 C50,299 42,296 42,288 Z" fill="#404040"/>
+    <path d="M139,268 C139,250 159,244 181,244 C203,244 223,250 223,268 L223,288 C223,296 215,299 205,299 L157,299 C147,299 139,296 139,288 Z" fill="#404040"/>
+    <path d="M68,260 C72,274 74,286 72,297 M197,260 C193,274 191,286 193,297" fill="none" stroke="#8c8c8c" stroke-width="3.5"/>
+  </g>
+</svg>
