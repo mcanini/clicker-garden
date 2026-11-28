@@ -285,7 +285,10 @@ function drawImageCentered(img, x, y, w, h) {
   if (img && img.complete) ctx.drawImage(img, x - w / 2, y - h / 2, w, h);
 }
 
+let sunOnScreen = null; // where the sun was drawn this frame: { x, y, r } (used by the secret taps)
+
 function drawSkyBodies() {
+  sunOnScreen = null;
   // new sun/moon sprites: start tracking them and hide their normal drawing
   for (const s of sprites) {
     if ((s.animation === DAY_SPRITE || s.animation === NIGHT_SPRITE) && !risingBodies.has(s)) {
@@ -328,6 +331,7 @@ const skyFace = {
 
 function drawSkyBody(anim, img, x, y, w, h) {
   if (anim === DAY_SPRITE) {
+    sunOnScreen = { x, y, r: w / 2 };
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate((frame / (SUN_SPIN_SECONDS * FPS)) * Math.PI * 2);
@@ -709,8 +713,8 @@ if (introEl) {
 }
 
 // ---------- secret tap pattern ----------
-// TAPS_PER_GROUP quick taps, little pause, TAPS_PER_GROUP quick taps anywhere on the
-// game (mouse or finger) works like pressing the kid's SECRET_KEY, so their own rule
+// TAPS_PER_GROUP quick taps, little pause, TAPS_PER_GROUP quick taps ON THE SUN
+// (mouse or finger) works like pressing the kid's SECRET_KEY, so their own rule
 // makes the mushroom appear (and their limit on mushrooms still applies).
 const SECRET_KEY = "up";
 const TAPS_PER_GROUP = 4;
@@ -732,7 +736,13 @@ function isSecretPattern(t) {
   return first === 0 || !quick(first);  // exactly G taps in the first group
 }
 
-canvas.addEventListener("pointerdown", () => {
+// Only taps on the sun count; a tap anywhere else starts the pattern over.
+// (So the secret only works in the daytime, when the sun is out.)
+canvas.addEventListener("pointerdown", (e) => {
+  const r = canvas.getBoundingClientRect();
+  const x = ((e.clientX - r.left) / r.width) * STAGE_W, y = ((e.clientY - r.top) / r.height) * STAGE_H;
+  const onSun = sunOnScreen && Math.hypot(x - sunOnScreen.x, y - sunOnScreen.y) <= sunOnScreen.r;
+  if (!onSun) { secretTaps = []; return; }
   secretTaps.push(performance.now());
   secretTaps = secretTaps.slice(-(2 * TAPS_PER_GROUP + 1));
   if (isSecretPattern(secretTaps)) {
@@ -929,19 +939,17 @@ function drawBunnyFace(f, st) {
 // At night it rests longer and hops shorter (see "slower at night").
 const HOPPERS = ["bunny"];            // animals of the day that hop instead of wander
 const HOP = {
-  seconds: 0.4,                       // time in the air for a normal hop
-  height: [12, 22],                   // normal hop height (pixels)
-  distance: [40, 90],                 // normal hop length
+  height: [30, 48],                   // normal hop height at stage 1 (pixels; grows with the stage)
+  distance: [45, 95],                 // normal hop length at stage 1
   rest: [0.3, 0.9],                   // pause between hops (seconds)
-  reachUp: 230,                       // how high above the ground it can leap for food
-  reachSide: 140,                     // how far left/right it looks for food to leap at
+  sunY: 40,                           // a full-strength leap reaches this high (where the sun is)
   squash: 0.12,                       // crouch before takeoff and after landing (seconds)
 };
 
 const wanderingBehavior = BEHAVIORS.wandering;
 BEHAVIORS.wandering = function (s) {
   if (s.animation === THIEF && HOPPERS.includes(currentAnimal)) hopping(s);
-  else { s._hop = null; wanderingBehavior(s); if (s.animation === THIEF) keepInFlyingBand(s); }
+  else { s._hop = null; wanderingBehavior(s); if (s.animation === THIEF) { keepInFlyingBand(s); steerTowardFood(s); } }
 };
 
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -971,7 +979,8 @@ function hopping(s) {
     const p = Math.min(1, h.t / h.duration);
     s.x = h.x0 + (h.x1 - h.x0) * p;
     const line = h.y0 + (h.y1 - h.y0) * p;
-    h.lift = 4 * h.height * p * (1 - p);
+    const a = h.apexP || 0.5, q = p < a ? (p - a) / a : (p - a) / (1 - a);
+    h.lift = h.height * (1 - q * q);              // rises to its top at "apexP", then falls
     s.y = line - h.lift;
     h.shadowY = h.g0 + (h.y1 - h.g0) * p;   // the shadow stays on the ground
     h.sx = 0.94; h.sy = 1.08;               // stretched in the air
@@ -982,13 +991,15 @@ function hopping(s) {
   }
 }
 
-function jumpTo(s, h, x1, y1, height, duration) {
+const airTime = (height) => 0.3 + Math.sqrt(Math.max(0, height)) / 22;
+
+function jumpTo(s, h, x1, y1, height, duration, apexP = 0.5) {
   const halfW = s.drawW / 2;
   h.x0 = s.x; h.y0 = s.y;
   h.x1 = Math.min(Math.max(x1, halfW), STAGE_W - halfW);
   h.y1 = y1;
   h.g0 = s.bottom >= groundFeetRange()[0] - 1 ? s.y : y1; // shadow starts on the ground
-  h.height = height; h.duration = duration;
+  h.height = height; h.duration = duration; h.apexP = apexP;
   h.phase = "air"; h.t = 0;
 }
 
@@ -996,32 +1007,48 @@ function nextHop(s, h, slow) {
   const [lo, hi] = groundFeetRange();
   const feet = Math.min(Math.max(s.bottom, lo), hi);
   const targets = stealTargets();
-  // 1) food above within reach? leap for it (it ends up at the top of the leap)
+  const groundY = centreForFeet(s, feet);
+  // how high it can leap now: a share of the way up to the sun (all the way at the top stage)
+  const reach = stageValue(STAGE_EFFECTS.bunnyLeapReach) * (groundY - HOP.sunY) * slow;
+  const notice = stageValue(STAGE_EFFECTS.bunnyNotice);     // how far sideways it spots food to leap at
+
+  // 1) food it can reach? leap so the arc passes right through it
   let snack = null, best = Infinity;
   for (const o of sprites) {
     if (!targets.includes(o.animation)) continue;
-    const dx = Math.abs(o.x - s.x), up = s.y - o.y;
-    if (dx < HOP.reachSide && up > -20 && up < stageValue(STAGE_EFFECTS.bunnyLeapReach) * slow && dx + up < best) { best = dx + up; snack = o; }
+    const dx = Math.abs(o.x - s.x), up = groundY - o.y;
+    if (dx < notice && up > -20 && up < reach && dx + up < best) { best = dx + up; snack = o; }
   }
   if (snack) {
-    const landX = snack.x + (snack.x - s.x);                 // land as far past it as it started before it
-    const height = Math.max(20, s.y - snack.y + 8);          // the top of the leap reaches the food
-    jumpTo(s, h, landX, centreForFeet(s, feet), height, 0.45 + height / 500);
+    const dx = snack.x - s.x;
+    // land a bit past the food (stay on screen); the food is then at fraction p of the jump
+    const room = dx >= 0 ? STAGE_W - s.drawW / 2 - snack.x : snack.x - s.drawW / 2;
+    const after = Math.max(Math.abs(dx) * 0.3, Math.min(Math.abs(dx) * 0.8, room)) || 1;
+    const landX = snack.x + Math.sign(dx || 1) * after;
+    const p = Math.abs(dx) < 1 ? 0.5 : Math.abs(dx) / (Math.abs(dx) + after); // when it passes the food
+    const height = Math.max(20, groundY - snack.y + 6);                          // top of the arc = the food
+    jumpTo(s, h, landX, groundY, height, airTime(height), p);
     return;
   }
-  // 2) otherwise a little hop along the ground, mostly toward the nearest food's side
-  let dir = Math.random() < 0.5 ? -1 : 1;
-  let nearest = Infinity;
+
+  // 2) otherwise hop along the ground. At higher stages it heads for the food more often
+  //    (less random) and stops right under it, ready to leap.
+  let dir = Math.random() < 0.5 ? -1 : 1, aimDx = null, nearest = Infinity;
   for (const o of sprites) {
     if (!targets.includes(o.animation)) continue;
     const d = Math.abs(o.x - s.x);
-    if (d < nearest && Math.random() < 0.7) { nearest = d; dir = Math.sign(o.x - s.x) || dir; }
+    if (d < nearest) { nearest = d; aimDx = o.x - s.x; }
   }
+  const aiming = aimDx !== null && Math.random() < stageValue(STAGE_EFFECTS.bunnyAim);
+  if (aiming) dir = Math.sign(aimDx) || dir;
   if (s.x < s.drawW) dir = 1;
   if (s.x > STAGE_W - s.drawW) dir = -1;
-  const dist = rand(...HOP.distance) * (0.5 + 0.5 * slow) * stageValue(STAGE_EFFECTS.bunnyHopSize);
+  const size = stageValue(STAGE_EFFECTS.bunnyHopSize);
+  let dist = rand(...HOP.distance) * (0.5 + 0.5 * slow) * size;
+  if (aiming) dist = Math.min(dist, Math.abs(aimDx));        // don't overshoot the food
   const newFeet = Math.min(Math.max(feet + rand(-14, 14), lo), hi);
-  jumpTo(s, h, s.x + dir * dist, centreForFeet(s, newFeet), rand(...HOP.height) * (0.6 + 0.4 * slow) * stageValue(STAGE_EFFECTS.bunnyHopSize), HOP.seconds);
+  const height = rand(...HOP.height) * (0.6 + 0.4 * slow) * size;
+  jumpTo(s, h, s.x + dir * dist, centreForFeet(s, newFeet), height, airTime(height));
 }
 
 function drawHopShadow(s, hop) {
@@ -1168,11 +1195,14 @@ function attachFoodBob() {
 const STAGE_POINTS = 100;
 const MAX_STAGE = 5;
 const STAGE_EFFECTS = {
-  cowSpeed:       [0.6, 1.4],   // times the kid's speed
+  cowSpeed:       [0.6, 1.1],   // times the kid's speed
   cowFlyHeight:   [150, 9999],  // how far above the hills the cow may fly (pixels; big = whole sky)
-  bunnyHopSize:   [0.6, 1.3],   // times the normal hop height and length
+  cowSeek:        [0.1, 0.75],   // how much the cow steers toward food (0 = just wanders, 1 = homes in)
+  bunnyHopSize:   [1.0, 2.0],   // times the normal hop height and length
   bunnyHopsOften: [0.6, 1.3],   // shorter rests between hops at higher stages
-  bunnyLeapReach: [90, 300],    // how high it can leap for food (pixels)
+  bunnyLeapReach: [0.35, 1.0],  // how high it can leap for food: share of the way up to the sun
+  bunnyNotice:    [140, 400],   // how far left/right it spots food to leap at (pixels)
+  bunnyAim:       [0.55, 0.97], // chance a hop heads toward the food (the rest are random)
 };
 const STAGE_UP_SOUND = "assets/sounds/melodic_win_1.mp3"; // Code.org category_achievements
 const STAGE_BANNER_SECONDS = 2.2;
@@ -1252,3 +1282,22 @@ drawOverlay = function () {
   drawOverlayBeforeStages();
   drawStageBanner();
 };
+
+// The cow mostly wanders at stage 1; at higher stages it notices food from further away
+// and turns toward it more sharply, so it's less random and catches more.
+function steerTowardFood(s) {
+  const seek = stageValue(STAGE_EFFECTS.cowSeek);
+  const noticeRadius = 80 + 900 * seek;          // pixels
+  const maxTurn = 1 + 9 * seek;                  // degrees per frame
+  const ceiling = NEAR_HILL_Y - stageValue(STAGE_EFFECTS.cowFlyHeight);
+  let target = null, best = Infinity;
+  for (const o of sprites) {
+    if (!stealTargets().includes(o.animation) || o.y < ceiling - 30) continue; // can't fly up there yet
+    const d = Math.hypot(o.x - s.x, o.y - s.y);
+    if (d < best && d < noticeRadius) { best = d; target = o; }
+  }
+  if (!target) return;
+  const want = (Math.atan2(-(target.y - s.y), target.x - s.x) * 180) / Math.PI; // 0 = right, 90 = up
+  const diff = ((want - s.direction + 540) % 360) - 180;
+  s.direction = (s.direction + Math.max(-maxTurn, Math.min(maxTurn, diff)) + 360) % 360;
+}
