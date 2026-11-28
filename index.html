@@ -88,6 +88,7 @@
       line-height: 1;
     }
     #stage-badge .title { font-size: 14px; font-weight: 700; }
+    #stage-badge.team { background: #7b3fc4; }   /* stages 6-10: the animals team up */
     #stage-badge .next { font-size: 11px; font-weight: 500; opacity: .85; margin-left: 4px; }
     #stage-badge .track { height: 4px; border-radius: 2px; background: rgba(255,255,255,.3); overflow: hidden; }
     #stage-badge .fill { height: 100%; width: 0; background: #ffd23f; transition: width .3s; }
@@ -323,9 +324,18 @@
       });
     }
   </script>
-  <script src="engine.js"></script>
-  <script src="enhancements.js"></script> <!-- our additions -->
-  <script src="game.js"></script>         <!-- the kid's code, synced from Sprite Lab -->
+  <!-- the game (each file has one job; see README.md) -->
+  <script src="src/config.js"></script>
+  <script src="src/thing.js"></script>
+  <script src="src/stages.js"></script>
+  <script src="src/sky.js"></script>
+  <script src="src/food.js"></script>
+  <script src="src/animals.js"></script>
+  <script src="src/hud.js"></script>
+  <script src="src/audio.js"></script>
+  <script src="src/game.js"></script>
+  <script src="src/input.js"></script>
+  <script src="src/main.js"></script>
   <script>
     // works offline once installed (only when served from a website, not from a file)
     if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
