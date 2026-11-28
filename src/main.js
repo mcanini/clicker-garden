@@ -16,6 +16,7 @@
   Game.init(W, H);
   Sound.init();
   Input.init(canvas);
+  Hud.initButtons(() => Game.restart());
 
   const pictures = [
     ...Object.values(FOODS).map((f) => f.image),
@@ -45,5 +46,5 @@
   });
 
   // handy for trying things in the browser console (and for tests)
-  window.CG = { Game, Sky, Stages, Hud, Sound, CONFIG, FOODS, ANIMALS, STAGES };
+  window.CG = { Game, Sky, Stages, Hud, Sound, CONFIG, FOODS, ANIMALS, STAGES, GOAL };
 })();

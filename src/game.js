@@ -1,5 +1,7 @@
 // The game rules: food appearing, day and night, the animal of the day, stealing,
-// collecting, stages, and the secret mushroom.
+// collecting, stages, the secret mushroom, and how the game is won or lost:
+//   - lost: the animals steal GOAL.maxStolen foods in total
+//   - won: the player collects GOAL.finalFoods foods during stage 10
 
 const Game = (() => {
   const state = {
@@ -15,6 +17,11 @@ const Game = (() => {
     mushroomsMade: 0,
     swap: null,                  // { to, start } while the animal of the day changes
     timers: [],
+    startFrame: 0,               // when this game began (the frame counter keeps going across restarts)
+    stageFrames: [],             // when each stage was reached
+    finalFoods: 0,               // foods collected during the last stage
+    streak: 0, bestStreak: 0,    // foods collected in a row without a steal
+    over: null,                  // { won, frame } once the game has ended
   };
 
   function init(width, height) {
@@ -43,6 +50,12 @@ const Game = (() => {
 
   function start() {
     Sky.showSun(SKY.firstSun);
+    begin();
+  }
+
+  function begin() {
+    state.startFrame = state.frame;
+    state.stageFrames = [state.frame];
     const p = randomSpot();
     state.animals.push(new Animal(pick(Object.keys(ANIMALS)), p.x, p.y));
     // regular food: a new piece every few seconds (each one has its own lifetime)
@@ -103,13 +116,41 @@ const Game = (() => {
 
   function partnerOf(animal) { return state.animals.find((a) => a !== animal) || null; }
 
+  // a new game from stage 1 (the sky carries on; if it's night, the sun comes back up)
+  function restart() {
+    Object.assign(state, {
+      points: 0, foods: [], animals: [], night: false, sparkleTonight: false, mushroomsMade: 0,
+      swap: null, timers: [], finalFoods: 0, streak: 0, bestStreak: 0, over: null,
+    });
+    state.picked.clear(); state.stolen.clear();
+    if (Sky.isNight) Sky.showSun(SKY.sun);
+    Stages.current = 1;
+    Hud.reset();
+    begin();
+  }
+
+  function totalStolen() {
+    let n = 0;
+    for (const foods of state.stolen.values()) for (const c of foods.values()) n += c;
+    return n;
+  }
+
+  function end(won) {
+    state.over = { won, frame: state.frame };
+    state.foods = [];
+    if (won) Sound.play(SOUNDS.win, 0.9);
+    Hud.showEnd(api);
+  }
+
   // ---------- each frame ----------
   function tick() {
+    if (state.over) return;                                // game over: everything stands still
     state.frame++;
     for (const t of state.timers) if (state.frame >= t.next) { t.next += t.frames; t.fn(); }
     state.foods = state.foods.filter((f) => !f.expired(state.frame));   // food whose time is up wilts away
     Sky.update(state.frame);
     if (Stages.update(state.points)) {
+      state.stageFrames[Stages.current - 1] = state.frame;
       Hud.showBanner(Stages.current, state.frame);
       Sound.play(SOUNDS.stageUp, 0.8);
     }
@@ -117,7 +158,7 @@ const Game = (() => {
     ensurePartner();
     for (const a of state.animals) a.update(api);
     for (const a of state.animals) {                       // steals: only when really touching
-      for (const f of [...state.foods]) if (a.canEat(f.type) && state.foods.includes(f) && a.touches(f)) steal(a, f);
+      for (const f of [...state.foods]) if (!state.over && a.canEat(f.type) && state.foods.includes(f) && a.touches(f)) steal(a, f);
     }
   }
 
@@ -129,10 +170,13 @@ const Game = (() => {
     Hud.bumpThief(animal.species);
     Sound.play(animal.info.stealSound);
     animal.celebrate(state.frame);
+    state.streak = 0;
+    if (totalStolen() >= GOAL.maxStolen) end(false);
   }
 
   // the player taps at (x, y): collect the top-most food there (animals don't block it)
   function click(x, y) {
+    if (state.over) return;
     for (let i = state.foods.length - 1; i >= 0; i--) {
       const food = state.foods[i];
       if (food.contains(x, y)) { collect(food); return; }
@@ -148,10 +192,13 @@ const Game = (() => {
     state.picked.set(food.type, p);
     Hud.addPopup("+" + info.points, info.color, food.x, food.y, state.frame);
     Sound.play(info.rare ? SOUNDS.rareCollect : SOUNDS.collect);
+    state.streak++;
+    state.bestStreak = Math.max(state.bestStreak, state.streak);
+    if (Stages.current === STAGES.max && ++state.finalFoods >= GOAL.finalFoods) end(true);
   }
 
   function secretMushroom() {
-    if (state.mushroomsMade >= FOODS.mushroom.maxPerGame) return;
+    if (state.over || state.mushroomsMade >= FOODS.mushroom.maxPerGame) return;
     spawn("mushroom");
     state.mushroomsMade++;
   }
@@ -176,7 +223,7 @@ const Game = (() => {
   }
 
   const api = {
-    init, start, tick, draw, click, secretMushroom, partnerOf, spawn, state,
+    init, start, restart, tick, draw, click, secretMushroom, partnerOf, spawn, totalStolen, state,
     get frame() { return state.frame; },
     get foods() { return state.foods; },
     get width() { return state.width; },

@@ -76,31 +76,43 @@
       row-gap: 6px;
       z-index: 2;
     }
-    .score { display: flex; align-items: center; gap: 8px; }
+    .score { display: flex; align-items: center; gap: 6px; min-width: 0; }
     .score svg { width: 30px; height: 30px; flex: none; }
-    #points { font-size: 30px; font-weight: 700; line-height: 1; min-width: 1ch; display: inline-block; }
+    #points { flex: none; font-size: 30px; font-weight: 700; line-height: 1; min-width: 1ch; display: inline-block; }
     #points.bump { animation: bump .35s ease-out; }
     @keyframes bump { 40% { transform: scale(1.35); color: var(--orange); } }
-    #points-unit { font-size: 16px; font-weight: 600; color: #6b7690; padding-top: 6px; }
+    #points-unit { font-size: 15px; font-weight: 600; color: #6b7690; padding-top: 6px; }
     #stage-badge {
-      margin-left: 10px; display: inline-flex; flex-direction: column; gap: 3px;
+      margin-left: 6px; display: inline-flex; flex-direction: column; gap: 3px; white-space: nowrap;
       background: #2f7a2c; color: #fff; border-radius: 12px; padding: 4px 10px 5px;
       line-height: 1;
     }
     #stage-badge .title { font-size: 14px; font-weight: 700; }
     #stage-badge.team { background: #7b3fc4; }   /* stages 6-10: the animals team up */
+    #stage-badge.final { background: #d8462b; }  /* stage 10: collect foods to win */
     #stage-badge .next { font-size: 11px; font-weight: 500; opacity: .85; margin-left: 4px; }
     #stage-badge .track { height: 4px; border-radius: 2px; background: rgba(255,255,255,.3); overflow: hidden; }
     #stage-badge .fill { height: 100%; width: 0; background: #ffd23f; transition: width .3s; }
-    #mute {
-      grid-row: 1; grid-column: 2;
-      width: 40px; height: 40px; border-radius: 50%;
+    .buttons { grid-row: 1; grid-column: 2; display: flex; gap: 5px; align-items: center; }
+    #mute, #restart {
+      width: 36px; height: 36px; border-radius: 50%;
       border: none; background: #f0e2c4; color: var(--ink);
       display: grid; place-items: center; cursor: pointer;
     }
-    #mute:hover { background: #e9d6ae; }
-    #mute:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
-    #mute svg { width: 22px; height: 22px; }
+    #mute:hover, #restart:hover { background: #e9d6ae; }
+    #mute:focus-visible, #restart:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
+    #mute svg, #restart svg { width: 20px; height: 20px; }
+    /* restart: the first tap asks "Restart?", a second tap within 3 seconds restarts */
+    #restart { position: relative; }
+    #restart .ask {
+      display: none; position: absolute; top: calc(100% + 8px); right: -6px; z-index: 5;
+      font-family: var(--font); font-size: 13px; font-weight: 700; white-space: nowrap;
+      background: var(--ink); color: #fff; padding: 5px 10px; border-radius: 10px;
+    }
+    #restart .ask::before { content: ""; position: absolute; top: -5px; right: 19px; border: 6px solid transparent;
+                            border-top: 0; border-bottom-color: var(--ink); }
+    #restart.armed { background: var(--orange); color: #fff; animation: thief-bump .4s ease-out; }
+    #restart.armed .ask { display: block; }
     #mute .off { display: none; }
     #mute.muted .on { display: none; }
     #mute.muted .off { display: block; }
@@ -149,6 +161,10 @@
       display: inline-grid; place-items: center;
     }
     #stolen .total-all { color: #e8622a; font-weight: 700; }
+    #stolen.danger .label { color: #d8462b; font-weight: 700; animation: warn 1s ease-in-out infinite; }
+    @keyframes warn { 50% { opacity: .45; } }
+
+    @media (max-width: 380px) { #points-unit { display: none; } }
 
     /* ---------- play area ---------- */
     .stage-wrap { position: relative; flex: 1; min-height: 0; }
@@ -156,6 +172,58 @@
       position: absolute; inset: 0; width: 100%; height: 100%;
       display: block;
       touch-action: manipulation; /* quick taps on phones: no double-tap zoom or tap delay */
+    }
+
+    /* ---------- end screen: win or lose, and a recap ---------- */
+    #end {
+      position: absolute; inset: 0; z-index: 8;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 20px 18px; overflow-y: auto;
+      background: rgba(22, 27, 51, .62);
+      opacity: 0; transition: opacity .4s ease;
+    }
+    #end[hidden] { display: none; }
+    #end.show { opacity: 1; }
+    .end-card {
+      position: relative; width: 100%; max-width: 360px; text-align: center;
+      background: var(--cream); border-radius: 26px; padding: 22px 18px 20px;
+      box-shadow: 0 10px 0 rgba(0,0,0,.18), 0 24px 50px rgba(0,0,0,.3);
+      transform: scale(.85); transition: transform .45s cubic-bezier(.3,1.6,.5,1);
+    }
+    #end.show .end-card { transform: scale(1); }
+    .end-hero { width: 92px; height: 92px; object-fit: contain; margin: -64px auto 0; display: block;
+                filter: drop-shadow(0 6px 6px rgba(0,0,0,.2)); animation: sway 3s ease-in-out infinite; }
+    .end-title {
+      margin: 6px 0 0; font-size: 46px; font-weight: 700; line-height: 1;
+      color: #ff9a7a; text-shadow: 0 4px 0 #b8382a;
+    }
+    #end.won .end-title { color: #ffd23f; text-shadow: 0 4px 0 var(--orange-dark); }
+    .end-sub { margin: 10px 0 14px; font-size: 16px; font-weight: 600; color: #4a5672; }
+    .end-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .end-stats div { background: #fff; border: 2px solid #f0e2c4; border-radius: 14px; padding: 7px 4px 6px;
+                     display: flex; flex-direction: column; gap: 2px; }
+    .end-stats b { font-size: 21px; line-height: 1.1; }
+    .end-stats small { font-size: 11px; color: #6b7690; font-weight: 500; }
+    .end-row { margin-top: 12px; text-align: left; }
+    .end-row h3 { margin: 0 0 4px; font-size: 13px; font-weight: 600; color: #6b7690; }
+    .end-picked, .end-stolen { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center;
+                               font-size: 15px; font-weight: 600; min-height: 28px; }
+    .end-stolen { gap: 6px; }
+    .end-stolen .thief .chip img { width: 20px; height: 20px; }
+    #again {
+      margin-top: 18px;
+      font-family: var(--font); font-size: 24px; font-weight: 700; color: #fff;
+      padding: 11px 36px 13px; border: none; border-radius: 999px; cursor: pointer;
+      background: linear-gradient(#6fd16a, var(--green));
+      box-shadow: 0 6px 0 var(--green-dark), 0 12px 20px rgba(0,0,0,.18);
+    }
+    #again:hover { filter: brightness(1.06); }
+    #again:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--green-dark); }
+    #again:focus-visible { outline: 4px solid var(--orange); outline-offset: 4px; }
+    @media (max-height: 640px) {
+      .end-hero { width: 64px; height: 64px; margin-top: -44px; }
+      .end-title { font-size: 36px; }
+      .end-row { margin-top: 8px; }
     }
 
     /* ---------- intro page ---------- */
@@ -257,18 +325,36 @@
         <span id="points">0</span><span id="points-unit">points</span>
         <span id="stage-badge" title="Stage 1"><span><span class="title">Stage <span class="num">1</span></span><span class="next">100 to next</span></span><span class="track"><span class="fill"></span></span></span>
       </div>
+      <div class="buttons">
+      <button id="restart" aria-label="Restart the game" title="Restart">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12a6.5 6.5 0 1 0 2-4.7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M6.6 3.6v4.6h4.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="ask">Tap again to restart</span>
+      </button>
       <button id="mute" aria-label="Turn music off">
         <svg class="on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
         <svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
       </button>
+      </div>
       <div id="chips"><span class="hint">Tap the food before it gets stolen</span></div>
       <div id="bar"></div>
-      <div id="stolen"><span class="label">Stolen by the animals: nothing yet!</span></div>
+      <div id="stolen"><span class="label">Stolen by the animals: 0 of 100</span></div>
     </header>
 
     <main class="stage-wrap">
       <canvas id="stage" width="400" height="600"></canvas>
     </main>
+
+    <section id="end" aria-label="Game over" aria-live="polite" hidden>
+      <div class="end-card">
+        <img class="end-hero" src="assets/sun_happy.svg" alt="">
+        <h2 class="end-title">You win!</h2>
+        <p class="end-sub"></p>
+        <div class="end-stats"></div>
+        <div class="end-row"><h3>You collected</h3><div class="end-picked"></div></div>
+        <div class="end-row"><h3>The animals stole</h3><div class="end-stolen"></div></div>
+        <button id="again">&#8635; Play again</button>
+      </div>
+    </section>
 
     <section id="intro" aria-label="Start screen">
       <img class="intro-sun" src="assets/sun_happy.svg" alt="">

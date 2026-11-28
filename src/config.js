@@ -56,6 +56,22 @@ const STAGES = {
   },
 };
 
+// How the game ends
+//   - The player loses if the animals steal GOAL.maxStolen foods in total before stage 10 is cleared.
+//   - Stage 10 has no "next stage": it's cleared (and the game won) by collecting GOAL.finalFoods
+//     foods during it. That number is calibrated to the earlier stages: each one takes
+//     STAGES.pointsPerStage points, and an average food is worth about 2.4 points (each food's
+//     points, weighted by how often it appears), so 100 points is about 41 foods.
+const GOAL = {
+  maxStolen: 100,
+  finalFoods: (() => {
+    const regular = Object.values(FOODS).filter((f) => f.every);
+    const perSecond = (key) => regular.reduce((sum, f) => sum + (key ? f[key] : 1) / f.every, 0);
+    const averagePoints = perSecond("points") / perSecond();
+    return Math.round(STAGES.pointsPerStage / averagePoints);
+  })(),
+};
+
 // Bunny hops
 const HOP = {
   height: [30, 48],     // normal hop height at level 1 (pixels)
@@ -84,6 +100,7 @@ const SOUNDS = {
   collect:     "assets/sounds/vibrant_game_collect_jewel_2_mid.mp3",
   rareCollect: "assets/sounds/vibrant_game_positive_sweep_bling.mp3",
   stageUp:     "assets/sounds/melodic_win_1.mp3",
+  win:         "assets/sounds/melodic_win_1.mp3",
   music:       "assets/sounds/fantasy.mp3",
   musicVolume: 0.35,
   effectsVolume: 0.7,
