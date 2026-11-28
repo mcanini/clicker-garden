@@ -34,7 +34,7 @@ const Game = (() => {
   }
   function spawn(type) {
     const p = randomSpot();
-    const food = new Food(type, p.x, p.y);
+    const food = new Food(type, p.x, p.y, state.frame);
     state.foods.push(food);
     return food;
   }
@@ -45,8 +45,8 @@ const Game = (() => {
     Sky.showSun(SKY.firstSun);
     const p = randomSpot();
     state.animals.push(new Animal(pick(Object.keys(ANIMALS)), p.x, p.y));
-    // regular food moves to a new random spot every few seconds
-    for (const type in FOODS) if (FOODS[type].every) every(FOODS[type].every, () => { removeAll(type); spawn(type); });
+    // regular food: a new piece every few seconds (each one has its own lifetime)
+    for (const type in FOODS) if (FOODS[type].every) every(FOODS[type].every, () => spawn(type));
     every(CONFIG.dayNightSeconds, toggleDayNight);
     every(FOODS.sparkleCarrot.checkEvery, sparkleCheck);
   }
@@ -107,6 +107,7 @@ const Game = (() => {
   function tick() {
     state.frame++;
     for (const t of state.timers) if (state.frame >= t.next) { t.next += t.frames; t.fn(); }
+    state.foods = state.foods.filter((f) => !f.expired(state.frame));   // food whose time is up wilts away
     Sky.update(state.frame);
     if (Stages.update(state.points)) {
       Hud.showBanner(Stages.current, state.frame);

@@ -12,15 +12,18 @@ const CONFIG = {
   nightSpeed: 0.4,          // animals move at 40% speed at night
 };
 
-// Food: how often each one appears (it moves to a new spot each time) and its points.
+// Food: each piece is its own item. A new one appears every `every` seconds at a random
+// spot and stays for `lasts` seconds (then wilts away), unless it's tapped or stolen first.
+// When `lasts` is longer than `every`, two of the same food can be out at once.
 const FOODS = {
-  carrot:        { image: "assets/carrot.svg",         points: 1,  every: 3, label: "Carrot",          color: "#f08a24" },
-  blueberry:     { image: "assets/blueberry.svg",      points: 3,  every: 5, label: "Blueberry",       color: "#6a5acd" },
-  strawberry:    { image: "assets/strawberry.svg",     points: 5,  every: 7, label: "Strawberry",      color: "#e63946" },
-  // rare: only at night; checked every 9 seconds, at most one per night
+  carrot:        { image: "assets/carrot.svg",         points: 1,  every: 3, lasts: 4.5, label: "Carrot",     color: "#f08a24" },
+  blueberry:     { image: "assets/blueberry.svg",      points: 3,  every: 5, lasts: 6,   label: "Blueberry",  color: "#6a5acd" },
+  strawberry:    { image: "assets/strawberry.svg",     points: 5,  every: 7, lasts: 7,   label: "Strawberry", color: "#e63946" },
+  // rare: only at night (lasts until sunrise); checked every 9 seconds, at most one per night
   sparkleCarrot: { image: "assets/sparkle_carrot.svg", points: 12, checkEvery: 9, chance: 0.10,
                    label: "Sparkle carrot", color: "#a45cff", rare: true, bob: { pulse: 0.06 } },
-  // secret: tap the sun 4 times, pause, 4 times (or press the up arrow); at most 5 per game
+  // secret: tap the sun 4 times, pause, 4 times (or press the up arrow); at most 5 per game;
+  // stays until tapped
   mushroom:      { image: "assets/mushroom.svg",       points: 20, maxPerGame: 5,
                    label: "Secret mushroom", color: "#e8622a", rare: true, bob: { rock: 12, pulse: 0.03 } },
 };
@@ -64,8 +67,10 @@ const HOP = {
 
 const WINGS = { flapsPerSecond: 2 };
 
-// Food gently bobs and rocks (drawing only)
+// Food gently bobs and rocks (drawing only); it pops in when it appears and wilts away when it's gone
 const FOOD_BOB = { seconds: 3.2, height: 7, rock: 8 };
+const FOOD_POP_SECONDS = 0.25;
+const FOOD_WILT_SECONDS = 0.5;
 
 // Sun and moon: where they rest in the sky
 const SKY = {
