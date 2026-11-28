@@ -63,7 +63,7 @@ const STAGES = {
 //     STAGES.pointsPerStage points, and an average food is worth about 2.4 points (each food's
 //     points, weighted by how often it appears), so 100 points is about 41 foods.
 const GOAL = {
-  maxStolen: 100,
+  maxStolen: 150,
   finalFoods: (() => {
     const regular = Object.values(FOODS).filter((f) => f.every);
     const perSecond = (key) => regular.reduce((sum, f) => sum + (key ? f[key] : 1) / f.every, 0);
